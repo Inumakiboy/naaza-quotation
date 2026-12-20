@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naaza Kitchen – Quotation Builder</title>
+<meta name="claude:search" content="An editable catering quotation builder for Naaza Kitchen. Edit titles, sections, columns, rows and items, reorder or restyle them, then download the quotation as a PDF. Similar to an invoice or estimate maker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1efe9;--fg:#222;--pn:#fff;--bd:#d6d2c6;--bt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b19;--fg:#eee;--pn:#2a2926;--bd:#47443d;--bt:#2a2926}}
+:root[data-theme="dark"]{--bg:#1c1b19;--fg:#eee;--pn:#2a2926;--bd:#47443d;--bt:#2a2926}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}
+.bar button,.bar select,.bar label.b{font:inherit;padding:6px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--bt);color:var(--fg);cursor:pointer}
+.bar .pri{background:#1f6f50;color:#fff;border-color:#1f6f50}
+.bar input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--bd);border-radius:6px;background:none}
+.bar input[type=range]{width:80px}
+.bar .sp{flex:1}
+.wrap{overflow-x:auto;padding:16px 8px 60px}
+#sheet{width:794px;margin:0 auto;background:#fff;color:#222;padding:34px 38px;box-shadow:0 2px 14px rgba(0,0,0,.18);line-height:1.45}
+.ed{outline:none;border-radius:3px;min-width:12px;display:inline-block}
+body:not(.pv) .ed:hover{background:#fff6c9}
+body:not(.pv) .ed:focus{background:#fff2a8;box-shadow:0 0 0 2px #e3c200}
+.ed:empty::before{content:"…";color:#aaa}
+body.pv .ui,body.exporting .ui{display:none!important}
+body.exporting .ed::before{content:""}
+.hd{text-align:center;border-bottom:3px solid var(--ac);padding-bottom:12px;margin-bottom:14px}
+.brand{font-size:2em;font-weight:800;letter-spacing:.08em;color:var(--ac)}
+.tag{color:#777;font-size:.9em}
+h1{margin:8px 0 0;font-size:1.25em;letter-spacing:.3em;font-weight:700}
+.ir{display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted #ccc;align-items:center}
+.il{font-weight:700;min-width:130px;color:var(--ac)}
+.ev{flex:1}
+.sec{margin-top:16px;break-inside:avoid}
+.sh{display:flex;align-items:center;gap:8px;background:var(--ac);color:#fff;padding:5px 10px;border-radius:5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sh .st{flex:1}
+table{width:100%;border-collapse:collapse;margin-top:4px}
+th{text-align:left;color:var(--ac);border-bottom:1.5px solid var(--ac);padding:4px 6px;font-size:.92em}
+td{padding:4px 6px;border-bottom:1px solid #e6e6e6;vertical-align:top}
+.lr{padding:3px 6px;border-bottom:1px solid #eee;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lr .sep{color:#999}
+.tot{display:flex;justify-content:space-between;margin-top:18px;padding:10px 14px;border:2px solid var(--ac);border-radius:6px;font-size:1.3em;font-weight:800;color:var(--ac)}
+.ft{margin-top:20px;text-align:center;color:#666;font-style:italic}
+.ui button{font:inherit;font-size:11px;border:1px solid #c9c9c9;background:#fff;color:#333;border-radius:4px;padding:1px 6px;cursor:pointer;margin-left:2px}
+.sh .ui button{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.5)}
+.x{color:#b00!important}
+.add{margin:6px 4px 0 0!important;padding:3px 9px!important;border-style:dashed!important}
+.ct{display:inline-flex;margin-left:4px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="undo" title="Ctrl+Z">↶ Undo</button>
+  <button id="redo" title="Ctrl+Y">↷ Redo</button>
+  <select id="tpl"><option value="">Load template…</option><option value="swalih">Royal Castle – 3000 pax</option><option value="paith">MSM Auditorium – 1500 pax</option><option value="blank">Blank quotation</option></select>
+  <label class="b" title="Accent colour">Colour <input type="color" id="acc"></label>
+  <select id="fnt"><option value="Georgia,serif">Serif</option><option value="system-ui,Arial,sans-serif">Sans</option><option value="'Courier New',monospace">Mono</option></select>
+  <label title="Text size">Size <input type="range" id="scl" min="0.8" max="1.3" step="0.05"></label>
+  <button id="pv">👁 Preview</button>
+  <span class="sp"></span>
+  <button id="sj">Save JSON</button>
+  <label class="b">Load JSON<input type="file" id="lj" accept=".json" hidden></label>
+  <button class="pri" id="pdf">⬇ Download PDF</button>
+</div>
+<div class="wrap"><div id="sheet"></div></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sec=(title,layout,cols,rows)=>({title,layout,cols,rows});
+const base=()=>({accent:'#1f6f50',font:'Georgia,serif',scale:1,brand:'NAAZA KITCHEN',tagline:'Event Catering',title:'QUOTATION',info:[],sections:[],showTotal:false,totalLabel:'Grand Total',totalValue:'',footer:'Thank you for choosing Naaza Kitchen.'});
+const T={
+ blank:()=>{const d=base();d.info=[{l:'Client',v:''},{l:'Event / Venue',v:''},{l:'Guest Count',v:''}];d.sections=[sec('Main Course','table',['Item','Details'],[['','']])];return d},
+ swalih:()=>{const d=base();d.showTotal=true;d.totalValue='₹ 8,39,230';
+  d.info=[{l:'Client',v:'Swalih'},{l:'Event / Venue',v:'Royal Castle'},{l:'Guest Count',v:'3000 Pax'}];
+  d.sections=[sec('Welcome Drinks','table',['Item','Details'],[['Live Juice','3 Types']]),
+  sec('Main Course','table',['Item','Details'],[['Kuttan Biriyani',''],['Chicken Zurbiyan',''],['Chicken Fried','']]),
+  sec('Salad & Accompaniments','table',['Item','Details'],[['Mixed Salad',''],['Raitha','Included'],['Pickle','Included']]),
+  sec('Dessert','table',['Item','Details'],[['Barfi',''],['Luqeemath',''],['Popcorn','']]),
+  sec('Counters & Service Arrangements','table',['Item','Details'],[['Juice Counter','Included'],['Islamic Set','40 Seat'],['Service Boys','8'],['Suit Boys',''],['All Rentals Including Food Plates','Included'],['All Disposable (Tissue, Table Mat, Waste Cover, etc.)','Included'],['Water Bottles','Included'],['Dessert Counter','Included']])];return d},
+ paith:()=>{const d=base();
+  d.info=[{l:'Client',v:'Paithiniparambu'},{l:'Program',v:'Wedding'},{l:'Event / Venue',v:'MSM Auditorium'},{l:'Guest Count',v:'1500 Pax'}];
+  d.sections=[sec('Welcome Treats','table',['Item','Details'],[['Live Juice',''],['Nuts','4 Types']]),
+  sec('Main Course','table',['Item','Details'],[['Kuttan Biriyani',''],['Live Broast','']]),
+  sec('Salad & Accompaniments','table',['Item','Details'],[['Raitha','Included'],['Pickle','Included']]),
+  sec('Dessert','table',['Item','Details'],[['Jilebi',''],['Luqeemath','']]),
+  sec('Counters & Service Arrangements','table',['Item','Details'],[['Juice Counter','Included'],['Islamic Set','40 Seat'],['Service Boys/Girls','8'],['All Rentals Including Food Plates','Included'],['All Disposable (Tissue, Table Mat, Waste Cover, etc.)','Included'],['Water Bottles','Included']])];return d}
+};
+let D=T.swalih(),hist=[],fut=[],pre=null;
+try{const s=localStorage.getItem('nk-quote');if(s)D=JSON.parse(s)}catch(e){}
+const get=p=>p.split('.').reduce((o,k)=>o[k],D);
+const set=(p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],D)[l]=v};
+const ed=(p,c='')=>`<span class="ed ${c}" contenteditable="plaintext-only" data-p="${p}">${esc(get(p))}</span>`;
+const btn=(a,t,i,j,x='')=>`<button class="${x}" data-a="${a}" data-i="${i}"${j!=null?` data-j="${j}"`:''}>${t}</button>`;
+function save(){try{localStorage.setItem('nk-quote',JSON.stringify(D))}catch(e){}}
+function snap(){hist.push(JSON.stringify(D));fut=[];if(hist.length>60)hist.shift()}
+function R(){
+ const sh=$('#sheet');sh.style.setProperty('--ac',D.accent);sh.style.fontFamily=D.font;sh.style.fontSize=(13*D.scale)+'px';
+ $('#acc').value=D.accent;$('#fnt').value=D.font;$('#scl').value=D.scale;
+ let h=`<div class="hd"><div class="brand">${ed('brand')}</div><div class="tag">${ed('tagline')}</div><h1>${ed('title')}</h1></div>`;
+ h+=D.info.map((x,i)=>`<div class="ir">${ed(`info.${i}.l`,'il')}<span class="ev">${ed(`info.${i}.v`)}</span><span class="ui">${btn('mi','↑',i,-1)}${btn('mi','↓',i,1)}${btn('di','✕',i,null,'x')}</span></div>`).join('');
+ h+=`<button class="ui add" data-a="ai">+ Info line</button>`;
+ D.sections.forEach((s,i)=>{
+  const P=`sections.${i}`;
+  h+=`<section class="sec"><div class="sh"><span class="st">${ed(P+'.title')}</span><span class="ui">${btn('lay','Layout: '+s.layout,i)}${btn('ms','↑',i,-1)}${btn('ms','↓',i,1)}${btn('dup','⧉',i)}${btn('ds','✕',i,null,'x')}</span></div>`;
+  if(s.layout==='list'){
+   h+=s.rows.map((r,k)=>`<div class="lr">${r.map((c,j)=>(j?'<span class="sep">—</span>':'')+ed(`${P}.rows.${k}.${j}`)).join('')}<span class="ui">${btn('mr','↑',i,k+'.-1')}${btn('mr','↓',i,k+'.1')}${btn('dr','✕',i,k,'x')}</span></div>`).join('');
+  }else{
+   h+='<table>';
+   if(s.layout==='table')h+=`<thead><tr>${s.cols.map((c,j)=>`<th>${ed(`${P}.cols.${j}`)}<span class="ui ct">${btn('mc','◀',i,j+'.-1')}${btn('mc','▶',i,j+'.1')}${btn('dc','✕',i,j,'x')}</span></th>`).join('')}<th class="ui"></th></tr></thead>`;
+   h+='<tbody>'+s.rows.map((r,k)=>`<tr>${r.map((c,j)=>`<td>${ed(`${P}.rows.${k}.${j}`)}</td>`).join('')}<td class="ui" style="white-space:nowrap">${btn('mr','↑',i,k+'.-1')}${btn('mr','↓',i,k+'.1')}${btn('dr','✕',i,k,'x')}</td></tr>`).join('')+'</tbody></table>';
+  }
+  h+=`<div class="ui">${btn('ar','+ Row',i,null,'add')}${btn('ac','+ Column',i,null,'add')}</div></section>`;
+ });
+ h+=`<button class="ui add" data-a="as">+ Section</button>`;
+ if(D.showTotal)h+=`<div class="tot">${ed('totalLabel')}<span>${ed('totalValue')}</span></div>`;
+ h+=`<div class="ui"><button class="add" data-a="tt">${D.showTotal?'Hide':'Show'} grand total</button></div>`;
+ h+=`<div class="ft">${ed('footer')}</div>`;
+ sh.innerHTML=h;save();
+}
+const mv=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
+const LAY=['table','plain','list'];
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,i=+b.dataset.i,jj=b.dataset.j;let k,d;
+ if(jj&&jj.includes('.')){[k,d]=jj.split('.').map(Number)}else k=+jj;
+ snap();const S=D.sections[i];
+ ({ai:()=>D.info.push({l:'Label',v:''}),di:()=>D.info.splice(i,1),mi:()=>mv(D.info,i,k),
+  as:()=>D.sections.push(sec('New Section','table',['Item','Details'],[['','']])),
+  ds:()=>D.sections.splice(i,1),ms:()=>mv(D.sections,i,k),dup:()=>D.sections.splice(i+1,0,JSON.parse(JSON.stringify(S))),
+  lay:()=>S.layout=LAY[(LAY.indexOf(S.layout)+1)%3],
+  ar:()=>S.rows.push(S.cols.map(()=>'')),dr:()=>S.rows.splice(k,1),mr:()=>mv(S.rows,k,d),
+  ac:()=>{S.cols.push('Column');S.rows.forEach(r=>r.push(''))},
+  dc:()=>{if(S.cols.length<2)return;S.cols.splice(k,1);S.rows.forEach(r=>r.splice(k,1))},
+  mc:()=>{mv(S.cols,k,d);S.rows.forEach(r=>mv(r,k,d))},
+  tt:()=>D.showTotal=!D.showTotal})[a]();
+ R();
+});
+document.addEventListener('input',e=>{const p=e.target.dataset?.p;if(p){set(p,e.target.textContent);save()}});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.p)pre=JSON.stringify(D)});
+document.addEventListener('focusout',e=>{if(e.target.dataset?.p&&pre&&pre!==JSON.stringify(D)){hist.push(pre);fut=[];pre=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.p){e.preventDefault();e.target.blur()}});
+const undo=()=>{if(hist.length){fut.push(JSON.stringify(D));D=JSON.parse(hist.pop());R()}else toast('Nothing to undo')};
+const redo=()=>{if(fut.length){hist.push(JSON.stringify(D));D=JSON.parse(fut.pop());R()}else toast('Nothing to redo')};
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+document.addEventListener('keydown',e=>{if(e.target.dataset?.p||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(k==='y'){e.preventDefault();redo()}});
+$('#tpl').onchange=e=>{if(e.target.value){snap();D=T[e.target.value]();R();e.target.value=''}};
+$('#acc').oninput=e=>{D.accent=e.target.value;$('#sheet').style.setProperty('--ac',D.accent);save()};
+$('#fnt').onchange=e=>{D.font=e.target.value;R()};
+$('#scl').oninput=e=>{D.scale=+e.target.value;R()};
+$('#pv').onclick=()=>{document.body.classList.toggle('pv');$('#pv').textContent=document.body.classList.contains('pv')?'✎ Edit':'👁 Preview'};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+async function dl(name,data){
+ let dls=null;try{dls=await claude.use('downloads')}catch(e){}
+ if(dls){try{await dls.save({filename:name,data})}catch(e){if(e&&e.code!=='declined')toast('Could not save: '+(e.message||e.code))}return}
+ const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.pdf')?'application/pdf':'application/json'}));
+ const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+$('#pdf').onclick=async()=>{
+ const name=((D.info[0]?.v||'quotation').replace(/[^\w\- ]+/g,'').trim()||'quotation')+'-quotation.pdf';
+ document.body.classList.add('exporting');toast('Preparing PDF…');
+ try{
+  const buf=await html2pdf().set({margin:[8,0,8,0],image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:'.sec'}}).from($('#sheet')).outputPdf('arraybuffer');
+  document.body.classList.remove('exporting');
+  await dl(name,new Uint8Array(buf));
+ }catch(e){document.body.classList.remove('exporting');toast('PDF failed: '+(e.message||e))}
+};
+$('#sj').onclick=()=>dl('quotation-data.json',new TextEncoder().encode(JSON.stringify(D,null,1)));
+$('#lj').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.sections))throw 0;snap();D=Object.assign(base(),x);R()}catch(_){toast('That file isn’t a valid quotation JSON')}e.target.value=''};
+R();
+</script>
+</body>
+</html>
